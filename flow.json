@@ -1,0 +1,659 @@
+{
+  "$schema": "./flow.schema.json",
+  "version": "1.0.0",
+  "meta": {
+    "name": "Node + TypeScript project scaffolder",
+    "description": "Interactive CLI scaffolder for Node/TS backends"
+  },
+  "steps": [
+    {
+      "id": "projectName",
+      "type": "text",
+      "label": "What is your project name?",
+      "hint": "Used for the directory name, package.json name, and repo slug",
+      "placeholder": "my-awesome-api",
+      "validate": {
+        "pattern": "^[a-z0-9][a-z0-9-_]*$",
+        "message": "Use lowercase letters, numbers, hyphens, and underscores only"
+      },
+      "transform": "kebab-case"
+    },
+    {
+      "id": "githubRepo",
+      "type": "text",
+      "label": "GitHub repo URL",
+      "hint": "Leave blank to skip git init",
+      "placeholder": "https://github.com/org/repo",
+      "optional": true,
+      "validate": {
+        "pattern": "^(https://github\\.com/[\\w-]+/[\\w-]+)?$",
+        "message": "Must be a valid GitHub URL or empty"
+      }
+    },
+    {
+      "id": "language",
+      "type": "single",
+      "label": "Language",
+      "options": [
+        {
+          "value": "typescript",
+          "label": "TypeScript",
+          "description": "Strict types, recommended for all new projects",
+          "default": true
+        },
+        {
+          "value": "javascript",
+          "label": "JavaScript",
+          "description": "No compile step, looser"
+        }
+      ]
+    },
+    {
+      "id": "projectType",
+      "type": "single",
+      "label": "What are you building?",
+      "options": [
+        {
+          "value": "backend",
+          "label": "Backend API",
+          "description": "REST / GraphQL / RPC server"
+        },
+        {
+          "value": "cli",
+          "label": "CLI tool",
+          "description": "Command-line utility"
+        },
+        {
+          "value": "fullstack",
+          "label": "Full-stack",
+          "description": "Backend + frontend SSR"
+        },
+        {
+          "value": "library",
+          "label": "Library / SDK",
+          "description": "Published npm package"
+        }
+      ]
+    },
+    {
+      "id": "deployModel",
+      "type": "single",
+      "label": "Deployment model",
+      "condition": {
+        "key": "projectType",
+        "operator": "in",
+        "value": ["backend", "fullstack"]
+      },
+      "options": [
+        {
+          "value": "monolith",
+          "label": "Monolith",
+          "description": "Single deployable unit, simpler ops"
+        },
+        {
+          "value": "microservice",
+          "label": "Microservices",
+          "description": "Multiple independent services, event-driven"
+        },
+        {
+          "value": "serverless",
+          "label": "Serverless",
+          "description": "Function-per-route, edge-friendly"
+        }
+      ]
+    },
+    {
+      "id": "archPattern",
+      "type": "single",
+      "label": "Architecture pattern",
+      "hint": "Defines how your code is structured and organized",
+      "options": [
+        {
+          "value": "mvc",
+          "label": "MVC",
+          "description": "Model · View · Controller — classic and familiar"
+        },
+        {
+          "value": "ddd",
+          "label": "DDD",
+          "description": "Domain-driven design with bounded contexts"
+        },
+        {
+          "value": "clean",
+          "label": "Clean Architecture",
+          "description": "Use-cases, ports & adapters (Uncle Bob)"
+        },
+        {
+          "value": "hexagonal",
+          "label": "Hexagonal",
+          "description": "Ports & adapters, infra-agnostic core"
+        },
+        {
+          "value": "layered",
+          "label": "Layered",
+          "description": "Controller → Service → Repository → DB"
+        },
+        {
+          "value": "flat",
+          "label": "Flat / Simple",
+          "description": "No strict pattern — just ship it"
+        }
+      ]
+    },
+    {
+      "id": "fileStructureVariant",
+      "type": "single",
+      "label": "File structure grouping",
+      "hint": "How do you want to organize files within your chosen architecture?",
+      "condition": {
+        "key": "archPattern",
+        "operator": "not-in",
+        "value": ["flat"]
+      },
+      "options": [
+        {
+          "value": "by-feature",
+          "label": "By feature / domain",
+          "description": "src/users/, src/orders/ — co-locate everything"
+        },
+        {
+          "value": "by-layer",
+          "label": "By layer",
+          "description": "src/controllers/, src/services/ — split by concern"
+        },
+        {
+          "value": "by-type",
+          "label": "By type",
+          "description": "src/models/, src/routes/ — classic MVC split"
+        }
+      ]
+    },
+    {
+      "id": "framework",
+      "type": "single",
+      "label": "HTTP framework",
+      "condition": {
+        "key": "projectType",
+        "operator": "in",
+        "value": ["backend", "fullstack"]
+      },
+      "options": [
+        {
+          "value": "hono",
+          "label": "Hono",
+          "description": "Ultra-fast, edge-ready, TypeScript-first"
+        },
+        {
+          "value": "express",
+          "label": "Express",
+          "description": "Battle-tested, vast ecosystem"
+        },
+        {
+          "value": "fastify",
+          "label": "Fastify",
+          "description": "Fast, schema-driven, plugin architecture"
+        },
+        {
+          "value": "elysia",
+          "label": "Elysia",
+          "description": "Bun-native, end-to-end type-safe"
+        },
+        {
+          "value": "koa",
+          "label": "Koa",
+          "description": "Minimal, middleware-centric"
+        },
+        {
+          "value": "none",
+          "label": "None",
+          "description": "Raw Node / Bun / Deno http module"
+        }
+      ]
+    },
+    {
+      "id": "runtime",
+      "type": "single",
+      "label": "Runtime",
+      "options": [
+        {
+          "value": "node",
+          "label": "Node.js",
+          "description": "LTS, broadest compatibility"
+        },
+        {
+          "value": "bun",
+          "label": "Bun",
+          "description": "Fast startup, built-in bundler & test runner"
+        },
+        {
+          "value": "deno",
+          "label": "Deno",
+          "description": "Secure by default, native TypeScript"
+        }
+      ]
+    },
+    {
+      "id": "packageManager",
+      "type": "single",
+      "label": "Package manager",
+      "condition": {
+        "key": "runtime",
+        "operator": "not-in",
+        "value": ["bun", "deno"]
+      },
+      "options": [
+        {
+          "value": "pnpm",
+          "label": "pnpm",
+          "description": "Fast, disk-efficient, strict hoisting"
+        },
+        { "value": "npm", "label": "npm", "description": "Default, universal" },
+        {
+          "value": "yarn-berry",
+          "label": "Yarn Berry",
+          "description": "Workspaces, Plug'n'Play mode"
+        }
+      ]
+    },
+    {
+      "id": "database",
+      "type": "single",
+      "label": "Database",
+      "options": [
+        {
+          "value": "postgres",
+          "label": "PostgreSQL",
+          "description": "Relational, battle-tested"
+        },
+        {
+          "value": "mysql",
+          "label": "MySQL / PlanetScale",
+          "description": "Relational, serverless-friendly"
+        },
+        {
+          "value": "mongodb",
+          "label": "MongoDB",
+          "description": "Document store, flexible schema"
+        },
+        {
+          "value": "sqlite",
+          "label": "SQLite / Turso",
+          "description": "Embedded or edge replicated"
+        },
+        {
+          "value": "redis",
+          "label": "Redis only",
+          "description": "KV / cache / pub-sub"
+        },
+        {
+          "value": "none",
+          "label": "No database",
+          "description": "Stateless or uses external data"
+        }
+      ]
+    },
+    {
+      "id": "orm",
+      "type": "single",
+      "label": "ORM / query layer",
+      "condition": {
+        "key": "database",
+        "operator": "not-in",
+        "value": ["none", "redis"]
+      },
+      "options": [
+        {
+          "value": "drizzle",
+          "label": "Drizzle ORM",
+          "description": "Type-safe, SQL-like, minimal overhead"
+        },
+        {
+          "value": "prisma",
+          "label": "Prisma",
+          "description": "Schema-first, great DX, code-gen"
+        },
+        {
+          "value": "kysely",
+          "label": "Kysely",
+          "description": "Type-safe query builder, no magic"
+        },
+        {
+          "value": "typeorm",
+          "label": "TypeORM",
+          "description": "Decorator-based, active record or data mapper"
+        },
+        {
+          "value": "mongoose",
+          "label": "Mongoose",
+          "description": "MongoDB ODM with schema validation"
+        },
+        {
+          "value": "raw",
+          "label": "Raw SQL / native driver",
+          "description": "No ORM abstraction"
+        }
+      ]
+    },
+    {
+      "id": "apiStyle",
+      "type": "single",
+      "label": "API style",
+      "condition": {
+        "key": "projectType",
+        "operator": "in",
+        "value": ["backend", "fullstack"]
+      },
+      "options": [
+        {
+          "value": "rest",
+          "label": "REST",
+          "description": "HTTP resources, standard verbs"
+        },
+        {
+          "value": "graphql",
+          "label": "GraphQL",
+          "description": "Schema-first, flexible queries"
+        },
+        {
+          "value": "trpc",
+          "label": "tRPC",
+          "description": "End-to-end type-safe RPC, no schema"
+        },
+        {
+          "value": "grpc",
+          "label": "gRPC",
+          "description": "Protobuf, binary transport, microservices"
+        },
+        {
+          "value": "mixed",
+          "label": "Mixed",
+          "description": "REST + tRPC or REST + GraphQL"
+        }
+      ]
+    },
+    {
+      "id": "auth",
+      "type": "single",
+      "label": "Authentication strategy",
+      "options": [
+        { "value": "none", "label": "None", "description": "No auth needed" },
+        {
+          "value": "jwt",
+          "label": "JWT / custom",
+          "description": "Roll your own — full control"
+        },
+        {
+          "value": "better-auth",
+          "label": "Better Auth",
+          "description": "Modern TypeScript-native auth library"
+        },
+        {
+          "value": "clerk",
+          "label": "Clerk",
+          "description": "Hosted auth-as-a-service, great DX"
+        },
+        {
+          "value": "lucia",
+          "label": "Lucia",
+          "description": "Session-based, framework-agnostic"
+        },
+        {
+          "value": "auth0",
+          "label": "Auth0",
+          "description": "Enterprise-grade hosted auth"
+        }
+      ]
+    },
+    {
+      "id": "validation",
+      "type": "single",
+      "label": "Request validation library",
+      "options": [
+        {
+          "value": "zod",
+          "label": "Zod",
+          "description": "TypeScript-first schema validation"
+        },
+        {
+          "value": "valibot",
+          "label": "Valibot",
+          "description": "Zod alternative, tree-shakable, tiny"
+        },
+        {
+          "value": "yup",
+          "label": "Yup",
+          "description": "Flexible, async validation"
+        },
+        {
+          "value": "typebox",
+          "label": "TypeBox",
+          "description": "JSON Schema + TypeScript, pairs with Fastify"
+        },
+        {
+          "value": "none",
+          "label": "None",
+          "description": "Manual or framework-native"
+        }
+      ]
+    },
+    {
+      "id": "logging",
+      "type": "single",
+      "label": "Logging library",
+      "options": [
+        {
+          "value": "pino",
+          "label": "Pino",
+          "description": "Extremely fast, JSON, production-ready"
+        },
+        {
+          "value": "winston",
+          "label": "Winston",
+          "description": "Flexible transports, well-known"
+        },
+        {
+          "value": "consola",
+          "label": "Consola",
+          "description": "Pretty dev output, universal"
+        },
+        {
+          "value": "none",
+          "label": "console only",
+          "description": "No structured logging"
+        }
+      ]
+    },
+    {
+      "id": "tooling",
+      "type": "multi",
+      "label": "Dev tooling",
+      "hint": "Select all that apply",
+      "options": [
+        {
+          "value": "eslint",
+          "label": "ESLint",
+          "description": "Linting with typescript-eslint"
+        },
+        {
+          "value": "prettier",
+          "label": "Prettier",
+          "description": "Opinionated code formatting"
+        },
+        {
+          "value": "vitest",
+          "label": "Vitest",
+          "description": "Unit + integration testing"
+        },
+        {
+          "value": "husky",
+          "label": "Husky + lint-staged",
+          "description": "Pre-commit hooks"
+        },
+        {
+          "value": "commitlint",
+          "label": "Commitlint",
+          "description": "Enforce conventional commits"
+        },
+        {
+          "value": "docker",
+          "label": "Docker",
+          "description": "Dockerfile + docker-compose.yml"
+        },
+        {
+          "value": "github-actions",
+          "label": "GitHub Actions CI",
+          "description": "Lint, type-check, test on push"
+        },
+        {
+          "value": "tsup",
+          "label": "tsup / esbuild",
+          "description": "Fast TS build bundler"
+        },
+        {
+          "value": "knip",
+          "label": "Knip",
+          "description": "Detect unused exports and deps"
+        },
+        {
+          "value": "changesets",
+          "label": "Changesets",
+          "description": "Versioning and changelog (for libraries)"
+        }
+      ]
+    },
+    {
+      "id": "envStrategy",
+      "type": "single",
+      "label": "Environment variable strategy",
+      "options": [
+        {
+          "value": "dotenv",
+          "label": ".env files",
+          "description": "dotenv / dotenvx, classic approach"
+        },
+        {
+          "value": "t3-env",
+          "label": "t3-env",
+          "description": "Zod-validated env with server/client split"
+        },
+        {
+          "value": "envalid",
+          "label": "envalid",
+          "description": "Validate and sanitize env vars at startup"
+        },
+        {
+          "value": "none",
+          "label": "Raw process.env",
+          "description": "No library, just process.env"
+        }
+      ]
+    },
+    {
+      "id": "envFiles",
+      "type": "multi",
+      "label": "Environments to scaffold",
+      "hint": "Which .env files should be created?",
+      "options": [
+        { "value": "local", "label": "Local dev", "description": ".env.local" },
+        { "value": "test", "label": "Test", "description": ".env.test" },
+        {
+          "value": "staging",
+          "label": "Staging",
+          "description": ".env.staging"
+        },
+        {
+          "value": "production",
+          "label": "Production",
+          "description": ".env.production"
+        }
+      ]
+    },
+    {
+      "id": "monorepo",
+      "type": "single",
+      "label": "Monorepo setup",
+      "condition": {
+        "key": "deployModel",
+        "operator": "eq",
+        "value": "microservice"
+      },
+      "options": [
+        {
+          "value": "turborepo",
+          "label": "Turborepo",
+          "description": "Caching + pipeline orchestration"
+        },
+        {
+          "value": "nx",
+          "label": "Nx",
+          "description": "Full-featured, generators, affected builds"
+        },
+        {
+          "value": "pnpm-workspaces",
+          "label": "pnpm workspaces only",
+          "description": "No orchestration tool, keep it simple"
+        },
+        {
+          "value": "none",
+          "label": "Separate repos",
+          "description": "Each service is its own repo"
+        }
+      ]
+    },
+    {
+      "id": "containerOrchestration",
+      "type": "single",
+      "label": "Container orchestration",
+      "condition": {
+        "key": "tooling",
+        "operator": "contains",
+        "value": "docker"
+      },
+      "options": [
+        {
+          "value": "compose",
+          "label": "Docker Compose",
+          "description": "Local dev + simple deploys"
+        },
+        {
+          "value": "k8s",
+          "label": "Kubernetes manifests",
+          "description": "Helm charts or raw YAML"
+        },
+        {
+          "value": "none",
+          "label": "Docker only",
+          "description": "Just the Dockerfile, no orchestration"
+        }
+      ]
+    },
+    {
+      "id": "licenseType",
+      "type": "single",
+      "label": "License",
+      "options": [
+        {
+          "value": "mit",
+          "label": "MIT",
+          "description": "Permissive, most common"
+        },
+        {
+          "value": "apache-2",
+          "label": "Apache 2.0",
+          "description": "Permissive + patent grant"
+        },
+        { "value": "isc", "label": "ISC", "description": "Simplified MIT" },
+        {
+          "value": "private",
+          "label": "Private / proprietary",
+          "description": "No open-source license"
+        },
+        {
+          "value": "none",
+          "label": "No license",
+          "description": "Omit LICENSE file"
+        }
+      ]
+    }
+  ]
+}

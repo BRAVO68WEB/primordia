@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["version", "meta", "steps"],
+  "properties": {
+    "$schema": { "type": "string" },
+
+    "version": {
+      "type": "string"
+    },
+
+    "meta": {
+      "type": "object",
+      "required": ["name", "description"],
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/step"
+      }
+    }
+  },
+
+  "definitions": {
+    "step": {
+      "type": "object",
+      "required": ["id", "type", "label"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+
+        "type": {
+          "type": "string",
+          "enum": ["text", "single", "multi"]
+        },
+
+        "label": { "type": "string" },
+        "hint": { "type": "string" },
+        "placeholder": { "type": "string" },
+
+        "optional": { "type": "boolean" },
+
+        "default": {},
+
+        "icon": {
+          "type": "string",
+          "description": "Unicode icon or symbol (e.g. 🚀, ⚡, ✔)"
+        },
+
+        "color": {
+          "type": "string",
+          "enum": [
+            "black",
+            "red",
+            "green",
+            "yellow",
+            "blue",
+            "magenta",
+            "cyan",
+            "white",
+            "gray"
+          ],
+          "description": "Ink/chalk color"
+        },
+
+        "transform": {
+          "type": "string",
+          "enum": ["kebab-case", "camelCase", "snake_case"]
+        },
+
+        "validate": {
+          "type": "object",
+          "properties": {
+            "pattern": { "type": "string" },
+            "message": { "type": "string" }
+          },
+          "required": ["pattern", "message"],
+          "additionalProperties": false
+        },
+
+        "options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/option"
+          }
+        },
+
+        "condition": {
+          "$ref": "#/definitions/condition"
+        }
+      },
+
+      "allOf": [
+        {
+          "if": {
+            "properties": { "type": { "const": "text" } }
+          },
+          "then": {
+            "not": {
+              "required": ["options"]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": { "enum": ["single", "multi"] }
+            }
+          },
+          "then": {
+            "required": ["options"]
+          }
+        }
+      ],
+
+      "additionalProperties": false
+    },
+
+    "option": {
+      "type": "object",
+      "required": ["value", "label"],
+      "properties": {
+        "value": {
+          "type": ["string", "number", "boolean"]
+        },
+        "label": { "type": "string" },
+        "description": { "type": "string" },
+        "default": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+
+    "condition": {
+      "type": "object",
+      "required": ["key", "operator", "value"],
+      "properties": {
+        "key": { "type": "string" },
+
+        "operator": {
+          "type": "string",
+          "enum": ["eq", "in", "not-in", "contains"]
+        },
+
+        "value": {}
+      },
+      "additionalProperties": false
+    }
+  },
+
+  "additionalProperties": false
+}
