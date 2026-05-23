@@ -16,6 +16,7 @@ import { c, sym, colors } from "../theme.js";
 
 interface SplashProps {
   version?: string;
+  preloader?: () => Promise<unknown>;
   /** Called when the splash animation completes and the tool is ready */
   onDone: () => void;
 }
@@ -51,11 +52,11 @@ type Stage =
 
 const STAGE_DELAYS: Record<Stage, number> = {
   blank: 0,
-  wordmark: 120,
-  tagline: 380,
-  divider: 560,
-  meta: 720,
-  ready: 1050,
+  wordmark: 1200,
+  tagline: 3800,
+  divider: 5600,
+  meta: 7200,
+  ready: 10500,
 };
 
 function nextStage(s: Stage): Stage {
@@ -165,13 +166,14 @@ function Spinner({ label }: { label: string }) {
 
 // ─── Main Splash component ────────────────────────────────────────────────────
 
-export function Splash({ version = "1.0.0", onDone }: SplashProps) {
+export function Splash({ version = "1.0.0", onDone, preloader }: SplashProps) {
   const [stage, setStage] = useState<Stage>("blank");
   const [spinning, setSpinning] = useState(false);
   // Detect narrow terminals
   const compact = (process.stdout.columns ?? 80) < 80;
 
   useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = [];
     const order: Stage[] = [
       "blank",
       "wordmark",
@@ -181,26 +183,32 @@ export function Splash({ version = "1.0.0", onDone }: SplashProps) {
       "ready",
     ];
 
-    const timers: ReturnType<typeof setTimeout>[] = [];
-
+    // 1. Walk through the visual stages
     order.forEach((s) => {
       const t = setTimeout(() => {
         setStage(s);
+
         if (s === "ready") {
           setSpinning(true);
-          // Give a moment to read, then transition
-          const done = setTimeout(() => {
-            setSpinning(false);
-            onDone();
-          }, 900);
-          timers.push(done);
+
+          // (async () => {
+          //   try {
+          //     await preloader?.();
+          //   } catch (e) {
+          //   } finally {
+          //     const done = setTimeout(() => onDone(), 300);
+          //     timers.push(done);
+          //     setSpinning(false);
+          //   }
+          // })();
         }
       }, STAGE_DELAYS[s]);
+
       timers.push(t);
     });
 
     return () => timers.forEach(clearTimeout);
-  }, [onDone]);
+  }, [onDone, preloader]);
 
   const show = (s: Stage) => {
     const order: Stage[] = [

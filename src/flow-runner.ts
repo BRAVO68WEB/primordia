@@ -31,6 +31,10 @@ export interface StepOption {
   label: string;
   description?: string;
   default?: boolean;
+  deps?: string[];
+  devDeps?: string[];
+  peerDeps?: string[];
+  requires?: string[];
 }
 
 export interface Validation {
@@ -55,10 +59,18 @@ export interface FlowStep {
   options?: StepOption[];
 }
 
+export interface RequirementDefinition {
+  id: string;
+  message: string;
+  validator: string;
+  hint?: string;
+}
+
 export interface FlowDefinition {
   version: string;
   meta: { name: string; description?: string };
   steps: FlowStep[];
+  requirements: RequirementDefinition[];
 }
 
 export type Answers = Record<string, string | string[] | boolean>;

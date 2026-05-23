@@ -10,19 +10,29 @@ import { Splash } from "./components/Splash.js";
 import { FlowStep } from "./components/FlowStep.js";
 import { Summary } from "./components/Summary.js";
 import { ScaffoldProgress, Task } from "./components/ScaffoldProgress.js";
-import { FlowDefinition, Answers } from "./flow-runner.js";
+import {
+  FlowDefinition,
+  Answers,
+  RequirementDefinition,
+} from "./flow-runner.js";
 import { generateFileTree } from "./file-tree-generator.js";
-import { writeFileSync, mkdirSync } from "fs";
-import { join, resolve } from "path";
-
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { spawn } from "node:child_process";
+import { pick } from "./utils/helper.js";
 
-function runCommand(cmd: string, args: string[], cwd: string) {
+function runCommand(
+  cmd: string,
+  args: string[],
+  cwd: string,
+  safe = false
+): Promise<boolean> {
   return new Promise((resolve, reject) => {
     const proc = spawn(cmd, args, { cwd, stdio: "inherit" });
 
     proc.on("close", (code) => {
       if (code === 0) resolve(true);
+      else if (safe) resolve(false);
       else reject(new Error(`${cmd} failed with code ${code}`));
     });
   });
@@ -74,6 +84,23 @@ function conditionMet(
   }
 }
 
+async function processRequirements(requirements: RequirementDefinition[]) {
+  const processed: Record<
+    string,
+    Pick<RequirementDefinition, "message" | "hint"> | null
+  > = {};
+
+  const cwd = process.cwd();
+  for (const req of requirements) {
+    const [cmd, ...args] = req.validator.split(" ").filter(Boolean);
+    processed[req.id] = (await runCommand(cmd, args, cwd, true))
+      ? pick(req, ["message", "hint"])
+      : null;
+  }
+
+  return processed;
+}
+
 // ─── App ─────────────────────────────────────────────────────────────────────
 
 export function App({ flow, version = "1.0.0", outputDir = "." }: AppProps) {
@@ -83,6 +110,9 @@ export function App({ flow, version = "1.0.0", outputDir = "." }: AppProps) {
   const [stepIdx, setStepIdx] = useState(0);
   const [history, setHistory] = useState<number[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [requirements, setRequirements] = useState<
+    Awaited<ReturnType<typeof processRequirements>>
+  >({});
 
   // Compute which steps are currently visible given answers so far
   const visibleSteps = flow.steps.filter((s) =>
@@ -137,6 +167,7 @@ export function App({ flow, version = "1.0.0", outputDir = "." }: AppProps) {
 
   const handleConfirm = useCallback(async () => {
     setScreen("scaffolding");
+    writeFileSync("primordia.config", JSON.stringify(answers, null, 2));
 
     const name = answers.projectName as string;
     const root = resolve(outputDir, name);
@@ -280,12 +311,19 @@ export function App({ flow, version = "1.0.0", outputDir = "." }: AppProps) {
     setScreen("done");
   }, [answers, outputDir]);
 
-  // ── Render ─────────────────────────────────────────────────────────────────
+  const preloader = useCallback(async () => {
+    const processed = await processRequirements(flow.requirements);
+    setRequirements(processed);
+  }, [flow.requirements]);
 
   return (
     <Box flexDirection="column">
       {screen === "splash" && (
-        <Splash version={version} onDone={handleSplashDone} />
+        <Splash
+          version={version}
+          preloader={preloader}
+          onDone={handleSplashDone}
+        />
       )}
 
       {screen === "flow" && currentStep && (

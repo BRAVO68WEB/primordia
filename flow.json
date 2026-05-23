@@ -5,6 +5,14 @@
     "name": "Node + TypeScript project scaffolder",
     "description": "Interactive CLI scaffolder for Node/TS backends"
   },
+  "requirements": [
+    {
+      "id": "bun",
+      "message": "⚠ Bun not found.",
+      "hint": "Install it: https://bun.sh",
+      "validator": "bun --version"
+    }
+  ],
   "steps": [
     {
       "id": "projectName",
@@ -181,12 +189,15 @@
         {
           "value": "hono",
           "label": "Hono",
-          "description": "Ultra-fast, edge-ready, TypeScript-first"
+          "description": "Ultra-fast, edge-ready, TypeScript-first",
+          "deps": ["hono"]
         },
         {
           "value": "express",
           "label": "Express",
-          "description": "Battle-tested, vast ecosystem"
+          "description": "Battle-tested, vast ecosystem",
+          "deps": ["express"],
+          "devDeps": ["@types/express"]
         },
         {
           "value": "fastify",
@@ -218,17 +229,20 @@
         {
           "value": "node",
           "label": "Node.js",
-          "description": "LTS, broadest compatibility"
+          "description": "LTS, broadest compatibility",
+          "requires": ["node"]
         },
         {
           "value": "bun",
           "label": "Bun",
-          "description": "Fast startup, built-in bundler & test runner"
+          "description": "Fast startup, built-in bundler & test runner",
+          "requires": ["bun"]
         },
         {
           "value": "deno",
           "label": "Deno",
-          "description": "Secure by default, native TypeScript"
+          "description": "Secure by default, native TypeScript",
+          "requires": ["deno"]
         }
       ]
     },

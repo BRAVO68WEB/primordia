@@ -38,8 +38,8 @@ function ProgressBar({
   const empty = width - filled;
   return (
     <Box>
-      <Text color={colors.amber}>{"█".repeat(filled)}</Text>
-      <Text color={colors.sediment}>{"░".repeat(empty)}</Text>
+      <Text color={colors.amber}>{sym.filledVertical.repeat(filled)}</Text>
+      <Text color={colors.sediment}>{sym.emptyVertical.repeat(empty)}</Text>
       <Text color={colors.ash}>
         {" "}
         {current}/{total}
@@ -161,7 +161,7 @@ function SingleSelect({
         return (
           <Box key={opt.value} marginLeft={2}>
             <Text color={isActive ? colors.amber : colors.sediment}>
-              {isActive ? "●" : "○"}{" "}
+              {isActive ? sym.selectedCircle : sym.unselectedCircle}{" "}
             </Text>
             <Text color={isActive ? colors.bone : colors.ash} bold={isActive}>
               {opt.label}
@@ -233,7 +233,11 @@ function MultiSelect({
                   : colors.sediment
               }
             >
-              {isSelected ? "■" : isActive ? "□" : "□"}{" "}
+              {isSelected
+                ? sym.selectedSquare
+                : isActive
+                ? sym.unselectedSquare
+                : sym.unselectedSquare}{" "}
             </Text>
             <Text
               color={
@@ -321,13 +325,13 @@ export function FlowStep({
   const renderInput = () => {
     switch (step.type) {
       case "text":
-        return <TextStep step={step} onSubmit={(v) => onSubmit(v)} />;
+        return <TextStep step={step} onSubmit={onSubmit} />;
       case "single":
-        return <SingleSelect step={step} onSubmit={(v) => onSubmit(v)} />;
+        return <SingleSelect step={step} onSubmit={onSubmit} />;
       case "multi":
-        return <MultiSelect step={step} onSubmit={(v) => onSubmit(v)} />;
+        return <MultiSelect step={step} onSubmit={onSubmit} />;
       case "confirm":
-        return <ConfirmStep step={step} onSubmit={(v) => onSubmit(v)} />;
+        return <ConfirmStep step={step} onSubmit={onSubmit} />;
       default:
         return null;
     }

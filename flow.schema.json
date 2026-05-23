@@ -24,10 +24,31 @@
       "items": {
         "$ref": "#/definitions/step"
       }
+    },
+
+    "requirements": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/requirement"
+      }
     }
   },
 
   "definitions": {
+    "requirement": {
+      "type": "object",
+      "required": ["id", "validator", "message"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "message": { "type": "string" },
+        "hint": { "type": "string" },
+        "validator": { "type": "string" }
+      }
+    },
+
     "step": {
       "type": "object",
       "required": ["id", "type", "label"],
@@ -49,27 +70,6 @@
         "optional": { "type": "boolean" },
 
         "default": {},
-
-        "icon": {
-          "type": "string",
-          "description": "Unicode icon or symbol (e.g. 🚀, ⚡, ✔)"
-        },
-
-        "color": {
-          "type": "string",
-          "enum": [
-            "black",
-            "red",
-            "green",
-            "yellow",
-            "blue",
-            "magenta",
-            "cyan",
-            "white",
-            "gray"
-          ],
-          "description": "Ink/chalk color"
-        },
 
         "transform": {
           "type": "string",
@@ -133,7 +133,23 @@
         },
         "label": { "type": "string" },
         "description": { "type": "string" },
-        "default": { "type": "boolean" }
+        "default": { "type": "boolean" },
+        "deps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "devDeps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "peerDeps": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "requires": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
       },
       "additionalProperties": false
     },
